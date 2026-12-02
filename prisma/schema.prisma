@@ -89,13 +89,13 @@ model Workshop {
   startTime      DateTime @db.Time(0)
   endTime        DateTime @db.Time(0)
   seatLimit      Int
-  availableSeats Int
   location       String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   bookings Booking[]
+  seats    Seat[]
 
   @@map("workshops")
 }
@@ -113,6 +113,7 @@ model Booking {
   createdAt  DateTime      @default(now())
 
   workshop Workshop @relation(fields: [workshopId], references: [id], onDelete: Restrict)
+  seats    Seat[]
 
   @@index([workshopId])
   @@index([email])
@@ -124,4 +125,29 @@ enum BookingStatus {
   PENDING
   CONFIRMED
   EXPIRED
+}
+
+
+enum SeatStatus {
+  AVAILABLE
+  RESERVED
+  BOOKED
+}
+
+model Seat {
+  id         String     @id @default(uuid()) @db.Uuid
+  seatNumber Int
+  status     SeatStatus @default(AVAILABLE)
+  workshopId String     @db.Uuid
+  bookingId  String?    @db.Uuid
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  workshop Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  booking  Booking?  @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  @@unique([workshopId, seatNumber])
+  @@index([workshopId, status])
+  @@index([bookingId])
+  @@map("seats")
 }

@@ -6,7 +6,6 @@ import {
   createBooking,
   getAllBookings,
   getBookingById,
-  confirmBooking,
 } from "./booking.controller.js";
 
 const router = Router();
@@ -37,6 +36,5 @@ const requireAuth = async (req, res, next) => {
 router.post("/", requireAuth, createBooking);
 router.get("/", requireAuth, getAllBookings);
 router.get("/:id", requireAuth, getBookingById);
-router.patch("/:id/confirm", requireAuth, confirmBooking);
 
 export default router;

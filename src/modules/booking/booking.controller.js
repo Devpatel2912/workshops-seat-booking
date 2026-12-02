@@ -3,7 +3,6 @@ import {
   createBooking as createBookingService,
   getAllBookings as getAllBookingsService,
   getBookingById as getBookingByIdService,
-  confirmBooking as confirmBookingService,
 } from "./booking.service.js";
 
 export const createBooking = async (req, res, next) => {
@@ -60,26 +59,6 @@ export const getBookingById = async (req, res, next) => {
     res.status(200).json({
       success: true,
       message: "Booking fetched successfully",
-      data: booking,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const confirmBooking = async (req, res, next) => {
-  try {
-    const isOrganizer = req.user.role === "organizer";
-
-    const booking = await confirmBookingService(
-      req.params.id,
-      req.user.email,
-      isOrganizer,
-    );
-
-    res.status(200).json({
-      success: true,
-      message: "Booking confirmed successfully",
       data: booking,
     });
   } catch (error) {
