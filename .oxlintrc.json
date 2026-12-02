@@ -16,5 +16,5 @@
     "eslint/no-console": "off"
   },
 
-  "ignorePatterns": ["node_modules/**", "dist/**", "coverage/**"]
+  "ignorePatterns": ["node_modules/**", "dist/**", "coverage/**","load"]
 }
