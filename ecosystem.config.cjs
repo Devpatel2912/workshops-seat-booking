@@ -16,8 +16,6 @@ module.exports = {
       env_production: {
         NODE_ENV: "production",
         PORT: 5000,
-        BETTER_AUTH_SECRET: "vRA6mv+Ho9TaoENIguXPcbbarYa1mYOnE2AfCYcjmw8=",
-        BETTER_AUTH_URL: "https://32-236-240-169.sslip.io",
       },
     },
   ],
