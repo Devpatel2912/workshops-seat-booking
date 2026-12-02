@@ -2,8 +2,8 @@ export const exports = {
   apps: [
     {
       name: "workshop",
-      script: "./src/server.js",
-      cwd: "/home/workshop",
+      cwd: "/home/workshop/src",
+      script: "server.js",
       interpreter: "node",
       exec_mode: "cluster",
       watch: false,
