@@ -1,4 +1,4 @@
-export const exports = {
+export default  {
   apps: [
     {
       name: "workshop",
