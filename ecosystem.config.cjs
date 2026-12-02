@@ -6,6 +6,7 @@ module.exports =  {
       script: "server.js",
       interpreter: "node",
       exec_mode: "cluster",
+      node_args: "--env-file=/home/workshop/.env",
       watch: false,
       ignore_watch: ["node_modules", "logs", ".git"],
       autorestart: true,
