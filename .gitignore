@@ -49,3 +49,6 @@ pids/
 .agents/
 .claude/
 .windsurf/
+
+
+nginx.conf

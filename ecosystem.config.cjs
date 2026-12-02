@@ -1,4 +1,4 @@
-module.exports =  {
+module.exports = {
   apps: [
     {
       name: "workshop",
@@ -16,6 +16,8 @@ module.exports =  {
       env_production: {
         NODE_ENV: "production",
         PORT: 5000,
+        BETTER_AUTH_SECRET: "WZnEtlnRQIq2ARXht272gyLgz2AK9l3u",
+        BETTER_AUTH_URL: "https://32-236-240-169.sslip.io",
       },
     },
   ],
