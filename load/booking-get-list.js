@@ -30,7 +30,7 @@ export const options = {
 };
 
 export default function () {
-  const email = `${prefix}-${String((__VU - 1) % userCount + 1).padStart(3, "0")}@example.test`;
+  const email = `${prefix}-auth-${String((__VU - 1) % userCount + 1).padStart(3, "0")}@example.test`;
   const rows = db.query(
     `SELECT b.id, b.name, b.email, b.phone, b."totalSeats", b.status,
             w.id AS "workshopId", w.title,

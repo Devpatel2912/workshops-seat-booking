@@ -1,11 +1,13 @@
 # PostgreSQL booking load tests
 
-These k6 scripts connect directly to PostgreSQL and run SQL. They do not call the booking API. Results measure database query throughput and timing, not API performance.
+The SQL k6 scripts connect directly to PostgreSQL. `booking-api.js` separately tests the authenticated HTTP API.
 
 ## Files
 
-- `seed.js`: creates up to 500 users, bookings, two workshops, and seats.
+- `seed.js`: creates up to 500 Better Auth accounts, bookings, two workshops, and seats. It saves credentials to the private, ignored `auth-users.json` file.
 - `booking-post.js`: explicitly begins and commits a PostgreSQL transaction that locks an available seat, inserts a booking, and updates the seat.
+- `booking-api.js`: calls the authenticated booking API and can test POST, GET list, or GET by ID. It sends a test `X-Forwarded-For` header.
+- `auth-cookies.example.json`: example format for the local session-cookie file.
 - `booking-get-list.js`: reads seeded bookings with their workshop and seats.
 - `booking-get-by-id.js`: reads one seeded booking with its workshop and seats.
 
@@ -13,7 +15,7 @@ The k6 scripts use the `xk6-sql` PostgreSQL extension. Standard k6 alone does no
 
 ## Seed the server database
 
-Run from the project root on the server. Set `DATABASE_URL` in the environment or the project `.env` file. The seed script only inserts or updates rows with the selected prefix; it does not delete other data.
+Run from the project root on the server. Set `DATABASE_URL` in the environment or the project `.env` file. The seed script only inserts or updates rows with the selected prefix; it does not delete other data. Better Auth account emails use the `${LOAD_TEST_PREFIX}-auth` prefix.
 
 ```sh
 LOAD_TEST_PREFIX=load-test SEED_USERS=500 node load/seed.js
@@ -75,4 +77,6 @@ k6 run .\load\booking-post.js
 - The POST test sends `BEGIN`, the booking and seat updates, and `COMMIT` in one database call so the transaction uses one connection.
 - The write query uses PostgreSQL `gen_random_uuid()`. PostgreSQL 13 and newer provide it by default.
 - k6's output reports iteration rate and SQL execution duration. For a result explicitly reported as database requests per second, use the iteration rate.
-- The seed does not create authentication data because these tests do not call the API.
+- For API tests, set `AUTH_USERS_FILE` to the generated `auth-users.json`; `booking-api.js` logs in those users before the test. Alternatively, use a private `auth-cookies.json` file. Do not commit either file.
+- POST mode uses each session once because the API prevents one user from booking the same workshop more than once. Its duration is calculated from the number of test users and `BOOKING_RATE`.
+- `X-Forwarded-For` is only a request header, not a real source-IP change. The app currently does not enable Express `trust proxy`; the header will affect client-IP handling only if a trusted proxy and app configuration use it.

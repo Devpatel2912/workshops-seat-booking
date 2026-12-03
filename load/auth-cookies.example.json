@@ -1,0 +1,6 @@
+[
+  {
+    "cookie": "better-auth.session_token=REPLACE_WITH_SESSION_COOKIE",
+    "bookingId": "REPLACE_WITH_BOOKING_UUID"
+  }
+]
