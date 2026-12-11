@@ -12,6 +12,19 @@ const parseTime = (value) => {
 
 const formatTime = (value) => value.toISOString().slice(11, 16);
 
+const parseEventDate = (value) => {
+  if (value === undefined) return undefined;
+
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const date = new Date(`${value}T00:00:00.000Z`);
+    if (!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value) {
+      return date;
+    }
+  }
+
+  throw new ApiError(400, workshopErrorCodes.validationError, "Invalid event date. Use YYYY-MM-DD");
+};
+
 export const validateDateAndTime = (startTime, endTime) => {
   const start = parseTime(startTime);
   const end = parseTime(endTime);
@@ -25,11 +38,13 @@ export const validateDateAndTime = (startTime, endTime) => {
 
 export const createWorkshop = async (data) => {
   const { title, seatLimit, location, start, end } = data;
+  const eventDate = parseEventDate(data.eventDate);
 
   return prisma.$transaction(async (tx) => {
     const workshop = await tx.workshop.create({
       data: {
         title: title.trim(),
+        ...(eventDate !== undefined && { eventDate }),
         startTime: start,
         endTime: end,
         seatLimit,
@@ -131,6 +146,8 @@ export const updateWorkshop = async (id, data) => {
     throw new ApiError(400, workshopErrorCodes.invalidId, "Workshop ID is required");
   }
 
+  const eventDate = parseEventDate(data.eventDate);
+
   return prisma.$transaction(async (tx) => {
     const lockedWorkshops = await tx.$queryRaw`
       SELECT id FROM workshops WHERE id = ${id}::uuid FOR UPDATE
@@ -210,6 +227,7 @@ export const updateWorkshop = async (id, data) => {
       where: { id },
       data: {
         ...(title !== undefined && { title: title.trim() }),
+        ...(eventDate !== undefined && { eventDate }),
         startTime: start,
         endTime: end,
         seatLimit: newSeatLimit,

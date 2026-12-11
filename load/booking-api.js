@@ -74,7 +74,13 @@ export function setup() {
     const response = http.post(
       `${baseUrl}/api/auth/sign-in/email`,
       JSON.stringify({ email: user.email, password: user.password }),
-      { headers: { "Content-Type": "application/json" } },
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Origin: baseUrl,
+          "X-Forwarded-For": `198.51.100.${(sessions.length % 253) + 1}`,
+        },
+      },
     );
     if (response.status !== 200) {
       throw new Error(`Better Auth login failed for ${user.email}: HTTP ${response.status}`);
@@ -122,6 +128,11 @@ export default function (sessions) {
       }),
       { headers },
     );
+    if (response.status !== 201 && iteration < 5) {
+      console.error(
+        `Booking API POST failed: HTTP ${response.status} — ${(response.body || "").slice(0, 500)}`,
+      );
+    }
     check(response, {
       "booking API returned 201": (res) => res.status === 201,
     });

@@ -12,7 +12,9 @@ export const auth = betterAuth({
 
   baseURL: process.env.BETTER_AUTH_URL,
 
-  trustedOrigins: ["*"],
+  trustedOrigins: [
+  "http://localhost:5173",
+],
 
   emailAndPassword: {
     enabled: true,

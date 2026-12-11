@@ -86,6 +86,7 @@ model Verification {
 model Workshop {
   id             String   @id @default(uuid()) @db.Uuid
   title          String
+  eventDate      DateTime? @db.Date
   startTime      DateTime @db.Time(0)
   endTime        DateTime @db.Time(0)
   seatLimit      Int

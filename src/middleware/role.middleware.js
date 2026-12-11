@@ -25,6 +25,7 @@ export const authenticate = async (req, res, next) => {
   }
 };
 
+
 export const allowRoles = (...roles) => {
   return (req, res, next) => {
     if (!req.user) {
@@ -34,10 +35,20 @@ export const allowRoles = (...roles) => {
       });
     }
 
+    console.log("Authenticated user:", {
+      id: req.user.id,
+      email: req.user.email,
+      role: req.user.role,
+      allowedRoles: roles,
+    });
+
     if (!roles.includes(req.user.role)) {
-      throw new AccessDeniedError("You have not permistion!")
+      return next(
+        new AccessDeniedError("You do not have permission!")
+      );
     }
 
     next();
   };
 };
+
